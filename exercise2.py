@@ -36,9 +36,38 @@ class SAES_CBC:
         Returns:
             bytes: the ciphertext
         '''
+        # sets a empty byte object for ciphertext
         ciphertext = b''
-        #TODO: Your code should go here
-        return ciphertext
+
+        # calculates number of blocks
+        no_blocks = math.ceil(len(plaintext) / self.blocksize)
+
+        # creates SAES cipher object using key
+        saes = SimplifiedAES(key)
+
+        # creates a variable called previous which initialises to self.iv
+        previous = self.iv
+
+        # loops through every block
+        for i in range(no_blocks):
+            temp = b''
+
+            # creates a variable called current_block that stores the block currently being looked at
+            current_block = plaintext[self.blocksize*i:(self.blocksize*(i+1))]
+
+            # loops through every element in each block and XORs it with corresponding value in previous
+            for x in range(self.blocksize):
+                temp += bytes([current_block[x] ^ previous[x]])
+
+            # encrypts temp variable to give ciphertext value for that block
+            c = saes.encrypt(temp)
+
+            # adds it to ciphertext byte object
+            ciphertext += c
+
+            # sets next previous to c
+            previous = c
+
 
     def decrypt(self, ciphertext: bytes) -> bytes:
         '''
@@ -49,8 +78,39 @@ class SAES_CBC:
         Returns:
             bytes: the plaintext
         '''
+
+        # creates empty byte object for plaintext
         plaintext = b''
-        #TODO: Your code should go here
+
+        # calculates number of blocks
+        no_blocks = math.ceil(len(ciphertext) / self.blocksize)
+
+        # creates SAES cipher object using key
+        saes = SimplifiedAES(key)
+
+        # creates variable previous that is initialised to self.iv
+        previous = self.iv
+
+        # loops through every block
+        for i in range(no_blocks):
+            p = b''
+
+            # creates variable current_block that holds values in block currently being looked at
+            current_block = ciphertext[self.blocksize*i:(self.blocksize*(i+1))]
+
+            # decrypts the current block
+            temp = saes.decrypt(current_block)
+
+            # loops through every value in decrypted block and XORs it with corresponding value in previous
+            for x in range(self.blocksize):
+                p += bytes([temp[x] ^ previous[x]])
+
+            # adds p to plaintext
+            plaintext += p
+
+            # sets previous to current_block
+            previous = current_block
+
         return plaintext
 
 if __name__ == '__main__':
